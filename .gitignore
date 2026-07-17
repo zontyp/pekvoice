@@ -1,0 +1,16 @@
+# 🔐 Local secrets — never commit live credentials
+*.env
+!.env.example
+vobiz.env
+.pekvoice.env
+
+# 🪵 Runtime logs / caches
+logs/
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 🧰 Local agent/editor state
+.claude/settings.local.json
+.DS_Store

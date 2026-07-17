@@ -1,0 +1,12 @@
+# 🎙️ pekvoice v0 — Python deps
+# Pinned to a recent Pipecat that has Deepgram + OpenAI + Silero adapters.
+# If imports drift, check https://github.com/pipecat-ai/pipecat for the latest.
+
+# 🆕 cartesia extra pulls the Cartesia SDK so PEKVOICE_TTS_MODE=cartesia works.
+# Sonic streams steadily into the Vobiz jitter buffer → ~sub-second first audio,
+# no 2.7s REST stall, no filler needed. dg-rest stays the safe fallback.
+pipecat-ai[deepgram,openai,silero,webrtc,cartesia]==0.0.59
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+python-dotenv==1.0.1
+loguru==0.7.3

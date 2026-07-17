@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>🎙️ pekvoice v0 — talk to Pekzho</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html {
+            width: 100%;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            min-width: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0 max(1rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+            gap: 1rem;
+            overflow-x: hidden;
+        }
+        .brand-logo {
+            align-self: flex-start;
+            margin: 33px 0 0 25px;
+            height: 56px;
+            max-width: calc(100vw - 2rem);
+            display: flex;
+            align-items: center;
+            gap: 0;
+            color: rgba(148, 163, 184, 0.85);
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.3));
+        }
+        .brand-icon-svg {
+            width: clamp(64px, 18vw, 92px);
+            height: clamp(64px, 18vw, 92px);
+            flex-shrink: 0;
+        }
+        .brand-name {
+            font-family: Inter, -apple-system, system-ui, sans-serif;
+            font-weight: 700;
+            font-size: clamp(26px, 7.5vw, 34px);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: #94a3b8;
+        }
+        .brand-divider {
+            width: 100vw;
+            border: 0;
+            border-top: 1px solid rgba(148, 163, 184, 0.22);
+            margin: 18px 0 1.5rem;
+        }
+        h1 {
+            width: min(100%, 760px);
+            font-weight: 400;
+            font-size: clamp(1.45rem, 6vw, 2.25rem);
+            line-height: 1.15;
+            letter-spacing: 0.02em;
+            margin: 0;
+            text-align: center;
+        }
+        p {
+            width: min(100%, 620px);
+            margin: 0;
+            text-align: center;
+            line-height: 1.5;
+            color: #aab6c4;
+        }
+        button {
+            min-height: 44px;
+            max-width: 100%;
+            font-size: 0.95rem;
+            padding: 0.75rem 1.5625rem;
+            border-radius: 999px;
+            border: 1px solid #30363d;
+            background: #238636;
+            color: white;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+            touch-action: manipulation;
+        }
+        button:hover { background: #2ea043; }
+        button:disabled { background: #484f58; cursor: not-allowed; }
+        button.stop { background: #da3633; }
+        button.stop:hover { background: #f85149; }
+        /* 🌐 Language toggle: two pills, the active one highlighted. */
+        #langToggle {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            width: min(100%, 360px);
+        }
+        button.lang { background: #21262d; border: 1px solid #30363d; color: #8b949e; }
+        button.lang:hover { background: #30363d; }
+        button.lang.active { background: #1f6feb; border-color: #1f6feb; color: white; }
+        #talkBtn {
+            width: min(100%, 320px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        }
+        #status {
+            width: min(100%, 620px);
+            min-height: 1.4em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            opacity: 0.78;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+        #log {
+            display: none;
+        }
+        @media (max-width: 520px) {
+            body {
+                gap: 0.85rem;
+                padding-inline: max(0.875rem, env(safe-area-inset-left));
+            }
+            .brand-logo {
+                align-self: center;
+                margin: 20px 0 0;
+                height: auto;
+            }
+            .brand-divider {
+                margin: 8px 0 0.9rem;
+            }
+            p {
+                font-size: 0.95rem;
+            }
+            #langToggle {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            button.lang {
+                width: 100%;
+                padding-inline: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="brand-logo" aria-label="Pekzho logo">
+        <svg class="brand-icon-svg" viewBox="-26 0 100 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 🐦 Same woodpecker mark as the main pekzho.com landing page. -->
+            <ellipse cx="24" cy="32" rx="16" ry="20" fill="currentColor" opacity="0.85"/>
+            <ellipse cx="36" cy="16" rx="12" ry="11" fill="currentColor" opacity="0.85"/>
+            <circle cx="40" cy="14" r="3" fill="white"/>
+            <circle cx="40.8" cy="13.8" r="1.5" fill="#0f172a"/>
+            <path d="M47,10 Q72,14 47,22 Z" fill="#f59e0b" stroke-linejoin="round"/>
+            <line x1="20" y1="50" x2="18" y2="56" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="28" y1="50" x2="28" y2="56" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Pekzho</span>
+    </div>
+    <hr class="brand-divider">
+    <h1 id="agentHeading">Book a (test / dummy) appointment with Pekzho</h1>
+    <p id="agentBlurb">I am Pekzho, all I can do is book an appointment for you.</p>
+    <div id="langToggle" aria-label="Language">
+        <button id="langEn" class="lang active" type="button">English</button>
+        <button id="langHi" class="lang" type="button">हिंदी</button>
+    </div>
+    <button id="talkBtn">🎤 Start talking</button>
+    <div id="status">idle</div>
+    <pre id="log"></pre>
+
+    <!--
+        🧰 Zero-dependency browser client.
+
+        We originally used @pipecat-ai/client-js + websocket-transport from a
+        CDN, but the package versions that match pipecat-ai==0.0.59 are old and
+        hit a browser bundling bug: "Class constructor E cannot be invoked
+        without 'new'". Rather than chase CDN transpilation ghosts, v0 now uses
+        the browser primitives directly:
+
+          🎤 getUserMedia -> AudioContext -> PCM16 @ 16 kHz
+          🧱 tiny protobuf encoder for Pipecat AudioRawFrame
+          🛰️ native WebSocket to /pekvoice/ws
+          🔊 tiny protobuf decoder -> AudioBuffer playback
+
+        This is intentionally small and chatty. If a step fails, the page log
+        should tell us exactly where. Future-us appreciates the breadcrumbs. 🍞
+    -->
+    <script>
+        const btn = document.getElementById("talkBtn");
+        const statusEl = document.getElementById("status");
+        const logEl = document.getElementById("log");
+        const langEnBtn = document.getElementById("langEn");
+        const langHiBtn = document.getElementById("langHi");
+
+        // 🌐 Which language this call runs in. The हिंदी button flips it to "hi", which
+        // the server reads as ?lang=hi to swap STT + voice + reply language. Default EN.
+        let selectedLang = "en";
+
+        const TARGET_SAMPLE_RATE = 16000;
+        const CHANNELS = 1;
+
+        let ws = null;
+        let micStream = null;
+        let inputContext = null;
+        let inputSource = null;
+        let inputProcessor = null;
+        let inputWorklet = null;
+        let outputContext = null;
+        // 🔊 A single continuous-playback AudioWorklet produces ALL speaker audio: the
+        // main thread just feeds it raw PCM. This replaced the old per-chunk
+        // AudioBufferSourceNode scheduler, which tore at chunk boundaries (independent
+        // per-buffer resampling) and on the occasional late chunk (clock slipped past
+        // "now"). A barge-in is a single `flush` postMessage to the node. 🧈
+        let playbackNode = null;
+        let underflowCount = 0;
+        // 🎚️ All speaker audio runs through one gain node so a barge-in can fade the
+        // output to silence in ~15ms before stopping the sources. Hard-stopping a
+        // buffer mid-sample snaps the waveform to zero → an audible click/pop at the
+        // cut (which lands right at sentence ends, since that's when barge-ins fire).
+        // The short fade makes the amplitude continuous → no click.
+        let masterGain = null;
+        const DECLICK_FADE_S = 0.015;
+        // 🔉 Leave headroom for hot TTS clips. Cartesia/PCM can arrive close to
+        // full-scale; at browser/OS max volume that can sound like speaker tearing
+        // or knob-at-11 clipping. A little attenuation is cleaner than distortion.
+        const SPEAKER_GAIN = 0.90;  // 🔝 safe ceiling — source peaks at 1.0, so 0.90 leaves ~1dB headroom
+        // 🇮🇳 The Hindi voice measures the same RMS as English at the source, but its
+        // timbre reads ~15-20% quieter perceptually. Boost its playback gain to match.
+        // Source peaks at full scale, so 0.80 (peak→0.80, still <1.0) won't clip.
+        const SPEAKER_GAIN_HI = 0.92;  // 🔝 safe ceiling for the Hindi voice (~0.7dB headroom)
+        const currentSpeakerGain = () => (selectedLang === "hi" ? SPEAKER_GAIN_HI : SPEAKER_GAIN);
+        // 🧈 Browser jitter cushion (ms): the playback worklet buffers this much audio
+        // before it starts emitting a fresh stream, so later chunks have slack to arrive
+        // over a jittery network. Phone uses 500ms; the browser sits closer to the
+        // playback edge, so 250ms smooths the residual tearing without feeling laggy.
+        const PLAYBACK_CUSHION_MS = 250;
+        let connected = false;
+        let micChunksSent = 0;
+        let micBytesSent = 0;
+        let lastMicStatsLogAt = 0;
+        let speakerChunksReceived = 0;
+        let speakerBytesReceived = 0;
+        let quotaPollTimer = null;
+        let quotaCountdownTimer = null;
+        let callCountdownTimer = null;
+        let maxCallSeconds = 180;
+
+        // 🤫 Client-side silence stopwatch. This does NOT control the bot; it
+        // only sends a timestamp marker so server logs can compare browser-side
+        // acoustic silence with Silero's endpoint decision.
+        const RMS_SPEECH_THRESHOLD = 0.006;
+        const RMS_SILENCE_THRESHOLD = 0.0035;
+        const SILENCE_MS_NEEDED = 180;
+        let heardSpeechRecently = false;
+        let silenceMs = 0;
+        let silenceMarkerSent = false;
+        // 🧯 Safety valve for realtime audio: if speaker echo/noise nudges RMS
+        // above the speech threshold, the silence detector can re-arm and spam
+        // `/mark-client-silence`. Those markers are diagnostic only, so cap them
+        // gently instead of letting HTTP chatter compete with audio streaming.
+        let lastSilenceMarkerAt = 0;
+
+        const log = (msg) => {
+            // 🪟 Keep breadcrumbs in DevTools only. The public page should stay
+            // clean and demo-friendly; debug noise belongs in the console. 🧼
+            console.log(`[pekvoice] ${msg}`);
+        };
+        const setStatus = (s) => { statusEl.textContent = s; };
+
+        // 🎭 Which demo agent is this page? Legacy top-level routes still work:
+        // /pekvoice → "pekvoice", /hotel → "hotel", /visit → "visit".
+        // New dynamic routes use /agents/<slug>, so creating future demo agents only
+        // needs an AGENTS entry (or DB-backed lookup later), not a fresh Caddy block.
+        const pathParts = location.pathname.split("/").filter(Boolean);
+        const dynamicAgentRoute = pathParts[0] === "agents";
+        const agentSlug = dynamicAgentRoute ? (pathParts[1] || "pekvoice") : (pathParts[0] || "pekvoice");
+        // 🌍 Hosted mode: use the actual public prefix for WS + asset + API URLs.
+        // Caddy forwards /agents/* to this same container without per-agent config.
+        const publicBasePath = location.protocol === "file:" ? "" : (dynamicAgentRoute ? `/agents/${agentSlug}` : `/${agentSlug}`);
+        // 🔗 Built fresh at connect time so the CURRENT language selection rides along.
+        // ?agent=<slug> picks the agent's prompt+voice; ?lang=<en|hi> picks the language.
+        // A `?ws=` query override (local debugging) wins and is used verbatim.
+        function currentWsUrl() {
+            const override = new URLSearchParams(location.search).get("ws");
+            if (override) return override;
+            const base = location.protocol === "file:"
+                ? "ws://localhost:8765/ws"
+                : `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${publicBasePath}/ws`;
+            return `${base}?agent=${encodeURIComponent(agentSlug)}&lang=${selectedLang}`;
+        }
+        const apiBaseUrl = location.protocol === "file:" ? "http://localhost:8765" : publicBasePath;
+
+        function formatSeconds(totalSeconds) {
+            const seconds = Math.max(0, Math.ceil(totalSeconds));
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m}:${String(s).padStart(2, "0")}`;
+        }
+
+        function stopQuotaTimers() {
+            if (quotaPollTimer) clearTimeout(quotaPollTimer);
+            if (quotaCountdownTimer) clearInterval(quotaCountdownTimer);
+            quotaPollTimer = quotaCountdownTimer = null;
+        }
+
+        function startWaitCountdown(waitSeconds) {
+            stopQuotaTimers();
+            let remaining = Math.max(5, Number(waitSeconds || 60));
+            btn.disabled = true;
+            setStatus(`⏳ Pekzho is busy — try again in ${formatSeconds(remaining)}`);
+            log(`quota full — waiting ${remaining}s before retry check`);
+
+            quotaCountdownTimer = setInterval(() => {
+                remaining -= 1;
+                setStatus(`⏳ Pekzho is busy — try again in ${formatSeconds(remaining)}`);
+                if (remaining <= 0) {
+                    stopQuotaTimers();
+                    checkQuota();
+                }
+            }, 1000);
+
+            quotaPollTimer = setTimeout(() => {
+                stopQuotaTimers();
+                checkQuota();
+            }, remaining * 1000);
+        }
+
+        async function checkQuota() {
+            if (connected) return;
+            try {
+                const res = await fetch(`${apiBaseUrl}/quota`, { cache: "no-store" });
+                const quota = await res.json();
+                maxCallSeconds = quota.maxCallSeconds || maxCallSeconds;
+                if (!quota.available) {
+                    startWaitCountdown(quota.retryAfterSeconds || 60);
+                    return false;
+                }
+                stopQuotaTimers();
+                btn.disabled = false;
+                setStatus(`idle — ${quota.activeCalls}/${quota.maxActiveCalls} active calls`);
+                return true;
+            } catch (e) {
+                log(`quota check failed: ${e.message}`);
+                btn.disabled = false;
+                return true;
+            }
+        }
+
+        function startCallCountdown() {
+            if (callCountdownTimer) clearInterval(callCountdownTimer);
+            const startedAt = Date.now();
+            callCountdownTimer = setInterval(() => {
+                if (!connected) return;
+                const elapsed = (Date.now() - startedAt) / 1000;
+                const remaining = maxCallSeconds - elapsed;
+                if (remaining <= 0) {
+                    setStatus("⏳ call limit reached — closing…");
+                    clearInterval(callCountdownTimer);
+                    callCountdownTimer = null;
+                    return;
+                }
+                if (remaining <= 30) {
+                    setStatus(`⏳ call limit soon — ${formatSeconds(remaining)} left`);
+                }
+            }, 1000);
+        }
+
+        function rmsEnergy(samples) {
+            let sum = 0;
+            for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+            return Math.sqrt(sum / Math.max(1, samples.length));
+        }
+
+        function noteClientSilenceIfNeeded(samples, durationMs) {
+            const rms = rmsEnergy(samples);
+
+            if (rms >= RMS_SPEECH_THRESHOLD) {
+                heardSpeechRecently = true;
+                silenceMs = 0;
+                silenceMarkerSent = false;
+                return;
+            }
+
+            if (!heardSpeechRecently) return;
+
+            if (rms <= RMS_SILENCE_THRESHOLD) {
+                silenceMs += durationMs;
+                if (silenceMs >= SILENCE_MS_NEEDED && !silenceMarkerSent) {
+                    silenceMarkerSent = true;
+                    const now = performance.now();
+                    if (now - lastSilenceMarkerAt >= 1500) {
+                        lastSilenceMarkerAt = now;
+                        fetch(`${apiBaseUrl}/mark-client-silence`, { method: "POST" }).catch(() => {});
+                        log(`client silence marker sent (rms=${rms.toFixed(4)}, silence=${silenceMs.toFixed(0)}ms)`);
+                    }
+                }
+            } else {
+                // In the gray zone between speech and silence: keep listening,
+                // but don't accumulate silence yet.
+                silenceMs = 0;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 🧱 Tiny protobuf helpers — just enough for Pipecat's Frame message.
+        // ------------------------------------------------------------------
+        // Server side uses pipecat.serializers.protobuf.ProtobufFrameSerializer.
+        // For audio input/output the relevant protobuf shape is:
+        //   Frame field 2 = AudioRawFrame message
+        //   AudioRawFrame field 3 = bytes audio
+        //                 field 4 = uint32 sample_rate
+        //                 field 5 = uint32 num_channels
+        // We skip optional id/name fields; Pipecat accepts the lean frame.
+        function varint(value) {
+            const bytes = [];
+            let v = value >>> 0;
+            while (v >= 0x80) {
+                bytes.push((v & 0x7f) | 0x80);
+                v >>>= 7;
+            }
+            bytes.push(v);
+            return bytes;
+        }
+
+        function fieldKey(fieldNumber, wireType) {
+            return varint((fieldNumber << 3) | wireType);
+        }
+
+        function bytesField(fieldNumber, bytes) {
+            return [...fieldKey(fieldNumber, 2), ...varint(bytes.length), ...bytes];
+        }
+
+        function uint32Field(fieldNumber, value) {
+            return [...fieldKey(fieldNumber, 0), ...varint(value)];
+        }
+
+        function encodeAudioFrame(int16) {
+            const audioBytes = new Uint8Array(int16.buffer, int16.byteOffset, int16.byteLength);
+            const audioRawFrame = [
+                ...bytesField(3, audioBytes),
+                ...uint32Field(4, TARGET_SAMPLE_RATE),
+                ...uint32Field(5, CHANNELS),
+            ];
+            return new Uint8Array(bytesField(2, audioRawFrame));
+        }
+
+        function readVarint(bytes, cursor) {
+            let value = 0;
+            let shift = 0;
+            while (cursor.i < bytes.length) {
+                const b = bytes[cursor.i++];
+                value |= (b & 0x7f) << shift;
+                if ((b & 0x80) === 0) return value >>> 0;
+                shift += 7;
+            }
+            throw new Error("truncated varint");
+        }
+
+        function skipField(bytes, cursor, wireType) {
+            if (wireType === 0) {
+                readVarint(bytes, cursor);
+            } else if (wireType === 2) {
+                const len = readVarint(bytes, cursor);
+                cursor.i += len;
+            } else {
+                throw new Error(`unsupported protobuf wire type ${wireType}`);
+            }
+        }
+
+        function readLengthDelimited(bytes, cursor) {
+            const len = readVarint(bytes, cursor);
+            const start = cursor.i;
+            cursor.i += len;
+            return bytes.slice(start, start + len);
+        }
+
+        function decodeAudioRawFrame(bytes) {
+            const cursor = { i: 0 };
+            let audio = null;
+            let sampleRate = TARGET_SAMPLE_RATE;
+            while (cursor.i < bytes.length) {
+                const key = readVarint(bytes, cursor);
+                const field = key >>> 3;
+                const wire = key & 7;
+                if (field === 3 && wire === 2) audio = readLengthDelimited(bytes, cursor);
+                else if (field === 4 && wire === 0) sampleRate = readVarint(bytes, cursor);
+                else skipField(bytes, cursor, wire);
+            }
+            if (!audio) return null;
+            return { audio: new Int16Array(audio.buffer, audio.byteOffset, audio.byteLength / 2), sampleRate };
+        }
+
+        function decodeAudioFrame(frameBytes) {
+            const cursor = { i: 0 };
+            while (cursor.i < frameBytes.length) {
+                const key = readVarint(frameBytes, cursor);
+                const field = key >>> 3;
+                const wire = key & 7;
+                if (field === 2 && wire === 2) return decodeAudioRawFrame(readLengthDelimited(frameBytes, cursor));
+                skipField(frameBytes, cursor, wire);
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------------------
+        // 🎛️ Audio plumbing — browser mic in, browser speaker out.
+        // ------------------------------------------------------------------
+        function downsampleToInt16(input, inputSampleRate, outputSampleRate) {
+            if (inputSampleRate === outputSampleRate) {
+                const out = new Int16Array(input.length);
+                for (let i = 0; i < input.length; i++) out[i] = floatToPcm16(input[i]);
+                return out;
+            }
+            const ratio = inputSampleRate / outputSampleRate;
+            const outLength = Math.floor(input.length / ratio);
+            const out = new Int16Array(outLength);
+            for (let i = 0; i < outLength; i++) {
+                const start = Math.floor(i * ratio);
+                const end = Math.min(Math.floor((i + 1) * ratio), input.length);
+                let sum = 0;
+                for (let j = start; j < end; j++) sum += input[j];
+                out[i] = floatToPcm16(sum / Math.max(1, end - start));
+            }
+            return out;
+        }
+
+        function floatToPcm16(sample) {
+            const s = Math.max(-1, Math.min(1, sample));
+            return s < 0 ? s * 0x8000 : s * 0x7fff;
+        }
+
+        async function startMic() {
+            log("requesting microphone…");
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            inputContext = new AudioContext();
+            inputSource = inputContext.createMediaStreamSource(micStream);
+
+            const sendMicChunk = (inputSamples, sourceSampleRate) => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) return;
+                noteClientSilenceIfNeeded(
+                    inputSamples,
+                    (inputSamples.length / sourceSampleRate) * 1000,
+                );
+                const pcm16 = downsampleToInt16(
+                    inputSamples,
+                    sourceSampleRate,
+                    TARGET_SAMPLE_RATE,
+                );
+                const frame = encodeAudioFrame(pcm16);
+                ws.send(frame);
+
+                micChunksSent += 1;
+                micBytesSent += frame.byteLength;
+                const now = performance.now();
+                if (now - lastMicStatsLogAt >= 2000) {
+                    lastMicStatsLogAt = now;
+                    log(`mic streaming chunks=${micChunksSent} bytes=${micBytesSent} latest_rms=${rmsEnergy(inputSamples).toFixed(4)} ws_buffered=${ws.bufferedAmount}`);
+                }
+            };
+
+            if (inputContext.audioWorklet) {
+                // ⚡ AudioWorklet keeps mic chunking off the main thread. Same
+                // 1024-sample batches as our ScriptProcessor tuning, but less
+                // jitter when the page is busy decoding/playing bot audio.
+                const workletUrl = location.protocol === "file:"
+                    ? "http://localhost:8765/worklet-processor.js"
+                    : `${publicBasePath}/worklet-processor.js`;
+                await inputContext.audioWorklet.addModule(workletUrl);
+                inputWorklet = new AudioWorkletNode(inputContext, "pekvoice-pcm-worklet", {
+                    numberOfInputs: 1,
+                    numberOfOutputs: 0,
+                    processorOptions: { batchSize: 1024 },
+                });
+                inputWorklet.port.onmessage = (event) => {
+                    sendMicChunk(event.data.samples, event.data.sampleRate || inputContext.sampleRate);
+                };
+                inputSource.connect(inputWorklet);
+                log(`microphone ready via AudioWorklet (${inputContext.sampleRate} Hz -> ${TARGET_SAMPLE_RATE} Hz)`);
+            } else {
+                // 🕰️ Fallback for older browsers. Deprecated, but still useful
+                // when AudioWorklet is unavailable.
+                inputProcessor = inputContext.createScriptProcessor(1024, CHANNELS, CHANNELS);
+                inputProcessor.onaudioprocess = (event) => {
+                    sendMicChunk(event.inputBuffer.getChannelData(0), inputContext.sampleRate);
+                };
+                inputSource.connect(inputProcessor);
+                inputProcessor.connect(inputContext.destination); // required in some browsers
+                log(`microphone ready via ScriptProcessor (${inputContext.sampleRate} Hz -> ${TARGET_SAMPLE_RATE} Hz)`);
+            }
+        }
+
+        // 🔊 Spin up the speaker path once: a native-rate AudioContext → playback
+        // worklet → master gain → speakers. We use the hardware-native rate (44.1/48k)
+        // and let the worklet resample each 16k stream up to it continuously; forcing a
+        // low 16k AudioContext makes some browser/OS audio paths sound choppy/slowed.
+        // Must be called from a user gesture (the Start-talking click) so autoplay
+        // policy lets the context start. Idempotent.
+        async function startPlayback() {
+            if (outputContext) return;
+            outputContext = new AudioContext();
+            // 🎚️ One shared gain node between the worklet and the speakers, so a barge-in
+            // can fade everything out together (declick) before the worklet is flushed.
+            masterGain = outputContext.createGain();
+            masterGain.gain.value = currentSpeakerGain();
+            masterGain.connect(outputContext.destination);
+
+            const workletUrl = location.protocol === "file:"
+                ? "http://localhost:8765/playback-worklet.js"
+                : `${publicBasePath}/playback-worklet.js`;
+            await outputContext.audioWorklet.addModule(workletUrl);
+            playbackNode = new AudioWorkletNode(outputContext, "pekvoice-playback-worklet", {
+                numberOfInputs: 0,
+                numberOfOutputs: 1,
+                outputChannelCount: [CHANNELS],
+                processorOptions: { inputSampleRate: TARGET_SAMPLE_RATE, cushionMs: PLAYBACK_CUSHION_MS },
+            });
+            playbackNode.port.onmessage = (event) => {
+                // 🫧 The worklet pings us when it ran dry mid-block (rebuilds its cushion
+                // on its own). Surface it in DevTools so jitter is visible if it recurs.
+                if (event.data && event.data.type === "underflow") {
+                    underflowCount = event.data.count;
+                    log(`🫧 playback underflow #${underflowCount} (buffer ran dry — re-priming cushion)`);
+                }
+            };
+            playbackNode.connect(masterGain);
+            log(`playback ready: worklet @ ${outputContext.sampleRate} Hz, cushion ${PLAYBACK_CUSHION_MS}ms`);
+        }
+
+        // 🎵 Feed one decoded TTS chunk to the continuous playback worklet. We hand it
+        // float samples (transferred, zero-copy) and the worklet stitches every chunk
+        // into one seamless stream — no per-chunk scheduling, no boundary seams.
+        function feedPlayback(int16) {
+            if (!playbackNode) return;  // playback not started yet (shouldn't happen post-connect)
+            const float32 = new Float32Array(int16.length);
+            for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+            playbackNode.port.postMessage({ type: "samples", samples: float32 }, [float32.buffer]);
+        }
+
+        // ✋ Barge-in flush: the server tells us (via a `{"type":"clear"}` control
+        // message) that the user interrupted Pekzho. Fade the output to silence over a
+        // few ms (so the cut doesn't click), then tell the worklet to dump everything
+        // still queued so the next reply starts cleanly from "now" instead of playing
+        // out audio the caller no longer wants to hear.
+        function flushPlayback() {
+            if (!outputContext || !masterGain || !playbackNode) return 0;
+            const t = outputContext.currentTime;
+            // 🎚️ Ramp master gain to (near) zero → continuous amplitude, no pop. Fade
+            // FIRST, then clear the worklet just after, so the buffered tail goes out
+            // silent rather than snapping mid-sample.
+            masterGain.gain.cancelScheduledValues(t);
+            masterGain.gain.setValueAtTime(masterGain.gain.value, t);
+            masterGain.gain.linearRampToValueAtTime(0.0, t + DECLICK_FADE_S);
+            // Drop the queued audio; the worklet re-primes its cushion for the next reply.
+            playbackNode.port.postMessage({ type: "flush" });
+            // 🔁 Restore full volume a hair after the fade, ready for the next reply
+            // (which starts ~1s later, well after this instant).
+            masterGain.gain.setValueAtTime(currentSpeakerGain(), t + DECLICK_FADE_S + 0.02);
+            return 1;
+        }
+
+        async function connect() {
+            btn.disabled = true;
+            setStatus("checking availability…");
+            const quotaOk = await checkQuota();
+            if (!quotaOk) return;
+            setStatus("connecting…");
+            try {
+                await startMic();
+                // 🔊 Bring the speaker worklet up now, while we're still inside the
+                // Start-talking click gesture, so autoplay policy lets the context run
+                // and the worklet is ready before the first TTS chunk lands.
+                await startPlayback();
+
+                const wsUrl = currentWsUrl();
+                log(`opening websocket… (lang=${selectedLang})`);
+                ws = new WebSocket(wsUrl);
+                ws.binaryType = "arraybuffer";
+
+                ws.onopen = () => {
+                    connected = true;
+                    btn.disabled = false;
+                    btn.textContent = "🛑 Stop";
+                    btn.classList.add("stop");
+                    // 🔒 Lock the language toggle for the duration of the call.
+                    langEnBtn.disabled = langHiBtn.disabled = true;
+                    stopQuotaTimers();
+                    setStatus(`🟢 connected — speak now (max ${formatSeconds(maxCallSeconds)})`);
+                    log("websocket connected");
+                    startCallCountdown();
+                };
+
+                ws.onmessage = async (event) => {
+                    try {
+                        // 🧹 Control messages arrive as TEXT (audio is binary protobuf).
+                        // Right now the only one is the barge-in "clear" flush signal.
+                        if (typeof event.data === "string") {
+                            let msg;
+                            try { msg = JSON.parse(event.data); } catch (e) {
+                                log(`non-JSON text frame: ${event.data.slice(0, 80)}`);
+                                return;
+                            }
+                            if (msg.type === "clear") {
+                                flushPlayback();
+                                log(`🧹 barge-in: faded + flushed queued audio`);
+                                setStatus("🟢 connected — speak now");
+                            }
+                            return;
+                        }
+                        const bytes = new Uint8Array(event.data instanceof Blob ? await event.data.arrayBuffer() : event.data);
+                        const decoded = decodeAudioFrame(bytes);
+                        if (decoded) {
+                            speakerChunksReceived += 1;
+                            speakerBytesReceived += decoded.audio.byteLength;
+                            setStatus("🔊 Pekzho is talking…");
+                            log(`speaker audio received chunks=${speakerChunksReceived} bytes=${speakerBytesReceived} sampleRate=${decoded.sampleRate}`);
+                            feedPlayback(decoded.audio);
+                        } else {
+                            log(`non-audio websocket frame received bytes=${bytes.byteLength}`);
+                        }
+                    } catch (e) {
+                        log(`decode/playback error: ${e.message}`);
+                    }
+                };
+
+                ws.onerror = () => {
+                    log("websocket error — check docker logs for server-side traceback");
+                    setStatus("connection failed");
+                    btn.disabled = false;
+                };
+
+                ws.onclose = (event) => {
+                    log(`websocket closed (${event.code || "no-code"}${event.reason ? `: ${event.reason}` : ""})`);
+                    disconnect(false);
+                    if (event.code === 1013) {
+                        setStatus(event.reason || "⏳ Pekzho is busy — please wait");
+                        startWaitCountdown(60);
+                    } else if (event.code === 4008) {
+                        setStatus(event.reason || "⏳ Rate limit reached — please check again in some time");
+                        log("call duration limit reached — please check again in some time");
+                        startWaitCountdown(60);
+                    } else {
+                        checkQuota();
+                    }
+                };
+            } catch (e) {
+                log(`connect failed: ${e.message}`);
+                setStatus("connection failed");
+                btn.disabled = false;
+                disconnect(false);
+            }
+        }
+
+        function disconnect(logIt = true) {
+            if (logIt) log("disconnecting…");
+            log(`session stats mic_chunks=${micChunksSent} mic_bytes=${micBytesSent} speaker_chunks=${speakerChunksReceived} speaker_bytes=${speakerBytesReceived}`);
+            connected = false;
+            btn.disabled = false;
+            btn.textContent = "🎤 Start talking";
+            btn.classList.remove("stop");
+            // 🔓 Re-enable the language toggle now the call is over.
+            langEnBtn.disabled = langHiBtn.disabled = false;
+            if (callCountdownTimer) clearInterval(callCountdownTimer);
+            callCountdownTimer = null;
+            setStatus("idle");
+
+            if (ws && ws.readyState <= WebSocket.OPEN) ws.close();
+            ws = null;
+
+            if (inputProcessor) inputProcessor.disconnect();
+            if (inputWorklet) inputWorklet.disconnect();
+            if (inputSource) inputSource.disconnect();
+            if (inputContext) inputContext.close();
+            if (micStream) micStream.getTracks().forEach((track) => track.stop());
+            inputProcessor = inputWorklet = inputSource = inputContext = micStream = null;
+
+            // 🔊 Tear down the speaker path too, so a reconnect starts with a fresh
+            // worklet (and no leftover queued audio rides over into the next call).
+            if (playbackNode) { try { playbackNode.port.postMessage({ type: "flush" }); playbackNode.disconnect(); } catch (e) { /* already gone */ } }
+            if (masterGain) { try { masterGain.disconnect(); } catch (e) { /* already gone */ } }
+            if (outputContext) outputContext.close();
+            playbackNode = masterGain = outputContext = null;
+            micChunksSent = micBytesSent = speakerChunksReceived = speakerBytesReceived = 0;
+            lastMicStatsLogAt = 0;
+        }
+
+        btn.addEventListener("click", () => {
+            if (connected) disconnect();
+            else connect();
+        });
+
+        // 🌐 Language toggle. You can only switch BETWEEN calls — the language is fixed
+        // for the lifetime of a connection (it picks the STT model + voice at WS open).
+        function setLang(lang) {
+            if (connected) return;  // locked during a call
+            selectedLang = lang;
+            langEnBtn.classList.toggle("active", lang === "en");
+            langHiBtn.classList.toggle("active", lang === "hi");
+            log(`language set to ${lang}`);
+        }
+        langEnBtn.addEventListener("click", () => setLang("en"));
+        langHiBtn.addEventListener("click", () => setLang("hi"));
+
+        // 🎭 Pull this agent's display text (title/heading/blurb) from the server so
+        // one shared client.html can front every demo agent. Falls back silently to the
+        // baked-in appointment copy if the fetch fails — the call path doesn't need it.
+        async function loadAgentConfig() {
+            try {
+                const res = await fetch(`${apiBaseUrl}/agent-config?agent=${encodeURIComponent(agentSlug)}`);
+                if (!res.ok) return;
+                const cfg = await res.json();
+                if (cfg.heading) document.getElementById("agentHeading").textContent = cfg.heading;
+                if (cfg.blurb) document.getElementById("agentBlurb").textContent = cfg.blurb;
+                if (cfg.name) document.title = `🎙️ Pekzho — ${cfg.name}`;
+                log(`agent=${cfg.slug} (${cfg.name})`);
+            } catch (e) {
+                log(`agent-config fetch failed (using defaults): ${e.message}`);
+            }
+        }
+
+        log(`pekvoice client build=hindi-toggle-2026-06-10 agent=${agentSlug}`);
+        log(`will connect to ${currentWsUrl()}`);
+        loadAgentConfig();
+        checkQuota();
+    </script>
+</body>
+</html>
